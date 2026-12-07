@@ -1,0 +1,9 @@
+[project]
+name = "crebench"
+version = "0.0.1"
+description = "Questions over public NYC property data with verified answers"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2", "numpy"]
+
+[tool.ruff]
+line-length = 120
