@@ -86,5 +86,35 @@ class TestTasks(unittest.TestCase):
         self.assertLess(res["accuracy"], 1.0)
 
 
+class TestToolAgent(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import os
+        import tempfile
+        try:
+            from crebench import tool_agent
+        except ImportError as e:
+            raise unittest.SkipTest(f"cre-agent-lab not found: {e}")
+        cls.tool_agent = tool_agent
+        _, _, clean = fake()
+        clean["neighborhood"] = clean["neighborhood"].str.upper()
+        i = clean.index[clean["sale_date"].dt.year == 2024][0]  # one portfolio sale inside the task year
+        clean.loc[i, ["flag_portfolio", "valuation_ok"]] = [True, False]
+        path = os.path.join(tempfile.mkdtemp(), "sales.csv")
+        clean.to_csv(path, index=False)
+        os.environ["CRE_SALES_CSV"] = path
+        tool_agent.queries.sales.cache_clear()
+        cls.tasks = tasks.build(clean)
+
+    def test_flag_aware_agent_is_exact(self):
+        res = scoring.score(self.tasks, self.tool_agent.run(self.tasks))
+        self.assertEqual(res["accuracy"], 1.0)
+
+    def test_flag_blind_agent_quotes_bad_records(self):
+        res = scoring.score(self.tasks, self.tool_agent.run(self.tasks, respect_flags=False))
+        answered = [r for r in res["rows"] if r["outcome"] == "answered_trap"]
+        self.assertTrue(answered)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -65,16 +65,23 @@ def oracle(tasks: list[dict]) -> dict:
     return {t["id"]: t["gold"] for t in tasks}
 
 
-def main(task_path="tasks/pilot_v0.jsonl", out_dir="results"):
-    _, tasks = tasklib.read(data.ROOT / task_path)
+def main(version=tasklib.VERSION):
+    _, tasks = tasklib.read(data.ROOT / "tasks" / f"pilot_{version}.jsonl")
     sales_raw, pluto_raw = data.load_raw()
-    out = data.ROOT / out_dir
-    out.mkdir(exist_ok=True)
-    for name, answers in [("oracle", oracle(tasks)), ("raw_naive", raw_naive(tasks, sales_raw, pluto_raw))]:
+    out = data.ROOT / "results" / version
+    out.mkdir(parents=True, exist_ok=True)
+    runs = [("oracle", oracle(tasks)), ("raw_naive", raw_naive(tasks, sales_raw, pluto_raw))]
+    try:
+        from crebench import tool_agent
+        runs.append(("tool_agent", tool_agent.run(tasks, trace=out / "tool_agent_trace.jsonl")))
+        runs.append(("tool_agent_flag_blind", tool_agent.run(tasks, respect_flags=False)))
+    except ImportError as e:
+        print(f"tool_agent skipped: {e}")
+    for name, answers in runs:
         res = scoring.score(tasks, answers)
         (out / f"{name}.json").write_text(json.dumps(res, indent=2))
-        print(f"{name:<10} acc {res['accuracy']:.0%}  traps caught {res['trap_catch_rate']:.0%}  "
-              f"cost {res['total_cost']}")
+        print(f"{name:<22} acc {res['accuracy']:.0%}  traps caught {res['trap_catch_rate']:.0%}  "
+              f"over-abstain {res['over_abstain_rate']:.0%}  cost {res['total_cost']}")
 
 
 if __name__ == "__main__":
