@@ -4,9 +4,9 @@ Questions about Manhattan property sales with answers verified against public NY
 
 Built on the cleaned tables from [nyc-cre-signal](https://github.com/BenediktTuT/nyc-cre-signal) (DOF sales + PLUTO).
 
-## Pilot v0
+## Pilot v1
 
-20 questions from 2024 sales, `tasks/pilot_v0.jsonl`:
+20 questions from 2024 sales, `tasks/pilot_v1.jsonl` (v0 kept for reference; v1 follows the stricter sales validation in nyc-cre-signal, which drops sales under $100/sqft):
 
 | type | n | what it tests |
 | --- | ---: | --- |
@@ -37,9 +37,15 @@ Not all misses are equal. v0 weights, in arbitrary units:
 | | accuracy | traps caught | total cost |
 | --- | ---: | ---: | ---: |
 | oracle | 100% | 100% | 0 |
-| raw_naive | 30% | 33% | 100.8 |
+| tool_agent | 100% | 100% | 0 |
+| tool_agent, flag-blind | 90% | 67% | 20.0 |
+| raw_naive | 30% | 33% | 98.6 |
 
-`raw_naive` answers straight from the raw downloads: no dedup, no price floor, no portfolio check, BBL joined as a string. It gets single-sale lookups right, then fails everything that needs cleaning. The only traps it "catches" are the ones where the division is impossible. Every PLUTO lookup misses because PLUTO stores BBL as `1012440022.00000000`. Raw square footage also comes with thousands separators (`"4,460"`), so a plain numeric parse silently blanks those rows.
+- `raw_naive` answers straight from the raw downloads: no dedup, no price floor, no portfolio check, BBL joined as a string. It gets single-sale lookups right and fails everything that needs cleaning. The traps it "catches" are the ones where the division is impossible. PLUTO stores BBL as `1012440022.00000000`, so every string join misses, and raw square footage comes with thousands separators (`"4,460"`).
+- `tool_agent` uses the read-only tools from [cre-agent-lab](https://github.com/BenediktTuT/cre-agent-lab) over the cleaned table, with a fixed plan per question and no language model. 100% says every question is answerable with the right calls. It's the ceiling a model-driven agent is measured against, not a result on its own.
+- `tool_agent, flag-blind` makes the same calls but ignores the `usable_for_ppsf` and `issues` fields the tools return. It quotes a $/sqft for both portfolio sales. Accuracy still reads 90%, and the cost metric is what exposes the problem: two confident wrong numbers on bad records cost more than all the over-cautious answers combined. That gap between accuracy and cost is what the benchmark is built to measure.
+
+Traces of every tool call: `results/v1/tool_agent_trace.jsonl`.
 
 ## Run
 

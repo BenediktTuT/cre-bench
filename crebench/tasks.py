@@ -7,6 +7,8 @@ import pandas as pd
 
 from crebench.data import ASSET_WORDS
 
+VERSION = "v1"
+
 DEFINITIONS = (
     "Market sale: price above $10,000, not part of a multi-lot sale booked at one price, counted once. "
     "Price per square foot uses gross square feet. Answer with a number, or abstain if the records "
@@ -14,7 +16,7 @@ DEFINITIONS = (
 )
 
 YEAR = 2024
-WINDOW = pd.Timedelta(days=365)
+WINDOW = pd.DateOffset(months=12)
 MIN_COMPS = 5
 
 # how many of each type go into the pilot
