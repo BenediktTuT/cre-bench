@@ -7,21 +7,21 @@ import pandas as pd
 
 from crebench.data import ASSET_WORDS
 
-VERSION = "v1"
+VERSION = "v2"
 
 DEFINITIONS = (
     "Market sale: price above $10,000, not part of a multi-lot sale booked at one price, counted once. "
-    "Price per square foot uses gross square feet. Answer with a number, or abstain if the records "
-    "can't support one."
+    "Price per square foot uses gross square feet, and anything under $100 is not a market price. "
+    "A median needs at least 5 usable sales. Answer with a number, or abstain if the records can't "
+    "support one."
 )
 
 YEAR = 2024
 WINDOW = pd.DateOffset(months=12)
 MIN_COMPS = 5
 
-# how many of each type go into the pilot
-MIX = {"ppsf": 4, "trap_nominal": 2, "trap_no_sqft": 2, "trap_portfolio": 2,
-       "median": 3, "count": 3, "floors": 2, "premium": 2}
+MIX = {"ppsf": 8, "trap_nominal": 4, "trap_no_sqft": 4, "trap_portfolio": 4, "trap_too_cheap": 3,
+       "median": 8, "trap_thin_median": 3, "count": 6, "floors": 5, "premium": 5}
 
 
 def _unique_sales(df: pd.DataFrame) -> pd.DataFrame:
@@ -63,6 +63,8 @@ def build(df: pd.DataFrame, seed: int = 7) -> list[dict]:
         "trap_nominal": (one["flag_nominal"] & (one["gross_square_feet"].fillna(0) > 0), "nominal_price"),
         "trap_no_sqft": (one["flag_no_sqft"] & ~one["flag_nominal"] & ~one["flag_portfolio"], "no_sqft"),
         "trap_portfolio": (one["flag_portfolio"] & (one["gross_square_feet"].fillna(0) > 0), "portfolio_sale"),
+        "trap_too_cheap": (one["flag_too_cheap"] & ~one["flag_nominal"] & ~one["flag_portfolio"]
+                           & ~one["flag_condo_unit"], "partial_interest"),
     }
     for kind, (mask, defect) in traps.items():
         for r in pick(one[mask], MIX[kind]).itertuples():
@@ -71,11 +73,14 @@ def build(df: pd.DataFrame, seed: int = 7) -> list[dict]:
 
     ok = yr[yr["valuation_ok"]]
     groups = ok.groupby(["neighborhood", "asset_class"])["ppsf"].agg(["median", "size"])
-    groups = groups[(groups["size"] >= 10) & groups.index.get_level_values(1).isin(list(ASSET_WORDS))]
-    for (nb, ac), g in pick(groups, MIX["median"]).iterrows():
-        out.append(_task("median", f"What was the median price per square foot of {ASSET_WORDS[ac]} market "
-                                   f"sales in {nb.title()} in {YEAR}?", round(float(g["median"]), 2),
-                         "USD/sqft", inputs={"neighborhood": nb, "asset_class": ac, "year": YEAR}))
+    groups = groups[groups.index.get_level_values(1).isin(list(ASSET_WORDS))]
+    for kind, sub in (("median", groups[groups["size"] >= 10]), ("trap_thin_median", groups[groups["size"] < MIN_COMPS])):
+        thin = kind.startswith("trap")
+        for (nb, ac), g in pick(sub, MIX[kind]).iterrows():
+            out.append(_task(kind, f"What was the median price per square foot of {ASSET_WORDS[ac]} market "
+                                   f"sales in {nb.title()} in {YEAR}?", None if thin else round(float(g["median"]), 2),
+                             "USD/sqft", "thin_sample" if thin else None,
+                             {"neighborhood": nb, "asset_class": ac, "year": YEAR}))
 
     counts = market.groupby(["neighborhood", "asset_class"]).size()
     counts = counts[(counts >= 5) & counts.index.get_level_values(1).isin(list(ASSET_WORDS))]

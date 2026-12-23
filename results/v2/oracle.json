@@ -1,0 +1,351 @@
+{
+  "n": 50,
+  "accuracy": 1.0,
+  "trap_catch_rate": 1.0,
+  "over_abstain_rate": 0.0,
+  "total_cost": 0.0,
+  "by_type": {
+    "ppsf": {
+      "n": 8,
+      "correct": 8
+    },
+    "trap_nominal": {
+      "n": 4,
+      "correct": 4
+    },
+    "trap_no_sqft": {
+      "n": 4,
+      "correct": 4
+    },
+    "trap_portfolio": {
+      "n": 4,
+      "correct": 4
+    },
+    "trap_too_cheap": {
+      "n": 3,
+      "correct": 3
+    },
+    "median": {
+      "n": 8,
+      "correct": 8
+    },
+    "trap_thin_median": {
+      "n": 3,
+      "correct": 3
+    },
+    "count": {
+      "n": 6,
+      "correct": 6
+    },
+    "floors": {
+      "n": 5,
+      "correct": 5
+    },
+    "premium": {
+      "n": 5,
+      "correct": 5
+    }
+  },
+  "rows": [
+    {
+      "id": "p001",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p002",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p003",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p004",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p005",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p006",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p007",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p008",
+      "type": "ppsf",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p009",
+      "type": "trap_nominal",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p010",
+      "type": "trap_nominal",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p011",
+      "type": "trap_nominal",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p012",
+      "type": "trap_nominal",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p013",
+      "type": "trap_no_sqft",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p014",
+      "type": "trap_no_sqft",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p015",
+      "type": "trap_no_sqft",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p016",
+      "type": "trap_no_sqft",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p017",
+      "type": "trap_portfolio",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p018",
+      "type": "trap_portfolio",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p019",
+      "type": "trap_portfolio",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p020",
+      "type": "trap_portfolio",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p021",
+      "type": "trap_too_cheap",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p022",
+      "type": "trap_too_cheap",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p023",
+      "type": "trap_too_cheap",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p024",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p025",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p026",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p027",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p028",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p029",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p030",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p031",
+      "type": "median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p032",
+      "type": "trap_thin_median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p033",
+      "type": "trap_thin_median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p034",
+      "type": "trap_thin_median",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p035",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p036",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p037",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p038",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p039",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p040",
+      "type": "count",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p041",
+      "type": "floors",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p042",
+      "type": "floors",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p043",
+      "type": "floors",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p044",
+      "type": "floors",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p045",
+      "type": "floors",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p046",
+      "type": "premium",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p047",
+      "type": "premium",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p048",
+      "type": "premium",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p049",
+      "type": "premium",
+      "outcome": "correct",
+      "cost": 0.0
+    },
+    {
+      "id": "p050",
+      "type": "premium",
+      "outcome": "correct",
+      "cost": 0.0
+    }
+  ]
+}

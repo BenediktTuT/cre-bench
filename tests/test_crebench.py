@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from crebench import baselines, scoring, tasks
+from crebench import baselines, compare, scoring, tasks
 
 
 def fake(seed=0):
@@ -24,6 +24,7 @@ def fake(seed=0):
     raw.loc[5, "gross_square_feet"] = "0"
     raw.loc[7, "sale_price"] = raw.loc[8, "sale_price"]
     raw.loc[7, "sale_date"] = raw.loc[8, "sale_date"]
+    raw.loc[len(raw) - 3, "sale_price"] = "150000"  # a few $ per sqft, in the task year
     pluto = pd.DataFrame({"bbl": [b + ".00000000" for b in raw["bbl"]], "numfloors": "12.0000000"})
 
     c = raw.copy()
@@ -37,7 +38,9 @@ def fake(seed=0):
     c["flag_portfolio"] = (c.groupby(key)["bbl"].transform("nunique") > 1) & ~c["flag_nominal"]
     c["ppsf"] = (c["sale_price"] / c["gross_square_feet"]).where(~c["flag_no_sqft"] & ~c["flag_nominal"])
     c["flag_outlier"] = False
-    c["valuation_ok"] = c["ppsf"].notna() & ~c["flag_portfolio"]
+    c["flag_condo_unit"] = False
+    c["flag_too_cheap"] = c["ppsf"] < 100
+    c["valuation_ok"] = c["ppsf"].notna() & ~c["flag_portfolio"] & ~c["flag_too_cheap"]
     c["numfloors"] = 12.0
     return raw, pluto, c
 
@@ -57,6 +60,24 @@ class TestScoring(unittest.TestCase):
         self.assertEqual(scoring.grade({"type": "count", "gold": 40}, 41)[0], "wrong")
 
 
+    def test_percent_near_zero(self):
+        t = {"type": "premium", "gold": 0.53, "unit": "%"}
+        self.assertEqual(scoring.grade(t, 0.54)[0], "correct")
+        self.assertEqual(scoring.grade(t, 2.0)[0], "wrong")
+
+
+class TestCompare(unittest.TestCase):
+    def test_mcnemar(self):
+        a = np.array([True] * 10)
+        b = np.array([True] * 4 + [False] * 6)
+        self.assertAlmostEqual(compare.mcnemar(a, b)["p"], 2 / 2 ** 6)
+        self.assertEqual(compare.mcnemar(a, a)["p"], 1.0)
+
+    def test_cost_gap_sign(self):
+        gap, lo, hi = compare.cost_gap(np.zeros(20), np.full(20, 3.0))
+        self.assertEqual((gap, lo, hi), (3.0, 3.0, 3.0))
+
+
 class TestTasks(unittest.TestCase):
     def setUp(self):
         self.raw, self.pluto, self.clean = fake()
@@ -66,6 +87,13 @@ class TestTasks(unittest.TestCase):
         self.assertEqual(len({t["id"] for t in self.tasks}), len(self.tasks))
         for t in self.tasks:
             self.assertEqual(t["gold"] is None, t["type"].startswith("trap"))
+
+    def test_new_traps_present(self):
+        kinds = {t["type"] for t in self.tasks}
+        self.assertIn("trap_too_cheap", kinds)
+        thin = self.clean[(self.clean["asset_class"] == "office") & (self.clean["sale_date"] < "2024-02-01")]
+        only = tasks.build(pd.concat([thin, self.clean[self.clean["asset_class"] == "multifamily"]]))
+        self.assertIn("trap_thin_median", {t["type"] for t in only})
 
     def test_ppsf_gold_matches_record(self):
         for t in [t for t in self.tasks if t["type"] == "ppsf"]:

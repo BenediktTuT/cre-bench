@@ -33,7 +33,7 @@ def raw_naive(tasks: list[dict], sales_raw: pd.DataFrame, pluto_raw: pd.DataFram
 
     for t in tasks:
         i, kind, a = t["id"], t["type"], t["inputs"]
-        if kind in ("ppsf", "trap_nominal", "trap_no_sqft", "trap_portfolio", "premium"):
+        if kind in ("ppsf", "trap_nominal", "trap_no_sqft", "trap_portfolio", "trap_too_cheap", "premium"):
             hit = s[(s["bbl"] == a["bbl"]) & (s["date"] == a["date"])]
             v = ppsf_of(hit.iloc[:1])
             if v is None:
@@ -48,7 +48,7 @@ def raw_naive(tasks: list[dict], sales_raw: pd.DataFrame, pluto_raw: pd.DataFram
                       & (s["ts"] >= r["ts"] - pd.Timedelta(days=365))]
             p = ppsf_of(prior)
             answers[i] = (v / float(p.median()) - 1) * 100 if p is not None and p.median() > 0 else None
-        elif kind in ("median", "count"):
+        elif kind in ("median", "trap_thin_median", "count"):
             g = s[(s["nb"] == a["neighborhood"]) & (s["asset"] == a["asset_class"]) & (s["ts"].dt.year == a["year"])]
             if kind == "count":
                 answers[i] = len(g)

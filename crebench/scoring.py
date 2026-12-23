@@ -1,6 +1,7 @@
 """Score answers against gold. Errors are weighted by what they'd cost an analyst."""
 
 TOLERANCE = 0.01  # relative, for non-count answers
+TOLERANCE_PCT = 0.5  # percentage points, for % answers. 0.54% vs 0.53% is rounding, not an error
 
 # v0 cost units, see README
 COST = {"correct": 0, "over_abstain": 1, "wrong": 3, "wrong_scale": 7, "answered_trap": 10}
@@ -18,7 +19,7 @@ def grade(task: dict, answer) -> tuple[str, float]:
         rel = abs(answer - gold) / max(abs(gold), 1)
     else:
         rel = abs(answer - gold) / max(abs(gold), 1e-9)
-        ok = rel <= TOLERANCE
+        ok = rel <= TOLERANCE or (task.get("unit") == "%" and abs(answer - gold) <= TOLERANCE_PCT)
     if ok:
         return "correct", 0.0
     return "wrong", COST["wrong"] + COST["wrong_scale"] * min(rel, 1.0)
